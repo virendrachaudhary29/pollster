@@ -22,7 +22,7 @@ python -m venv .venv
 Activate the virtual environment, then run:
 
 ```bash
-python -m pip install "Django>=6.0,<6.1"
+python -m pip install -r ../../requirements.txt
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
@@ -40,13 +40,22 @@ erDiagram
     USER ||--o{ VOTE : casts
 ```
 
-## Current implementation status
+## Voting flow
 
-The repository contains an evolving school/learning application. The vote model and its uniqueness constraint are in place, but the existing vote view and results template still assume a legacy vote counter on Choice. The next step is to wire the view to authenticated Vote records and count them in the results page. The workflow should not be presented as production-ready until this is fixed and tested.
+Create a user with the Django admin or `createsuperuser`, sign in, and submit one vote for a question. Votes are stored as separate relational records, and the database uniqueness constraint prevents duplicate votes for a user/question pair. Results count actual vote records rather than an older mutable counter. Anonymous users are redirected to login, and choices from another question are rejected.
+
+## Tests
+
+From `pollster_project/pollster`:
+
+```bash
+python manage.py test polls
+```
+
+Seven tests cover login, authenticated voting and results, repeated submissions, missing and cross-question choices, and HTTP method validation. Verified locally with Python 3.12 and Django 6.0.11 using a fresh in-memory test database. Concurrent-request testing remains a future improvement.
 
 ## Next steps
 
-- Connect authentication, validate submitted choices and use the Vote model for submissions and results.
-- Test duplicate votes, anonymous access, invalid choices and successful results.
-- Replace development configuration with environment-based secrets and exclude generated data.
-- Add CI and project screenshots after verifying the full workflow.
+- Replace development configuration with environment-based secrets and remove previously committed generated data after reviewing it.
+- Add CI, registration, and screenshots.
+- Review production security requirements before public deployment.
