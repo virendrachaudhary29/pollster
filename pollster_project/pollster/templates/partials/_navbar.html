@@ -1,5 +1,14 @@
 <nav class="navbar navbar-dark bg-primary mb-4">
    <div class="container">
         <a class="navbar-brand" href="/">Pollster</a>
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'polls:index' %}">
+            <button type="submit" class="btn btn-outline-light btn-sm">Sign out</button>
+        </form>
+        {% else %}
+        <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}?next={% url 'polls:index' %}">Sign in</a>
+        {% endif %}
     </div>
 </nav>
