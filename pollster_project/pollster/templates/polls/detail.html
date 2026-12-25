@@ -1,23 +1,25 @@
 {% extends 'base.html' %}
 {% block content %}
-<a class="btn btn-secondary btn-sm mb-3" href="{% url 'polls:index' %}">Back To Polls</a>
-<h1 class="text-center mb-3">{{question.question_text}}</h1>
-
-{% if error_message %}
-<p class="alert alert-danger">
-<strong>{{error_message}}</strong>
-</p>
-{% endif %}
-
+<a class="btn btn-secondary btn-sm mb-3" href="{% url 'polls:index' %}">Back to polls</a>
+<h1 class="text-center mb-3">{{ question.question_text }}</h1>
+{% if error_message %}<p class="alert alert-danger">{{ error_message }}</p>{% endif %}
+{% if not user.is_authenticated %}
+<a class="btn btn-primary" href="{% url 'login' %}?next={{ request.path|urlencode }}">Sign in to vote</a>
+{% elif voted %}
+<p>You have already voted in this poll.</p>
+<a class="btn btn-primary" href="{% url 'polls:results' question.id %}">View results</a>
+{% else %}
 <form action="{% url 'polls:vote' question.id %}" method="post">
     {% csrf_token %}
     {% for choice in question.choice_set.all %}
     <div class="form-check">
-    <input type="radio" name="choice" class="form-check-input" id="choice{{ forloop.counter }}"
-    value="{{ choice.id }}" />
-    <label for="choice{{ forloop.counter }}">{{choice.choice_text}}</label>
+        <input type="radio" name="choice" id="choice{{ forloop.counter }}" class="form-check-input" value="{{ choice.id }}" required>
+        <label for="choice{{ forloop.counter }}">{{ choice.choice_text }}</label>
     </div>
+    {% empty %}
+    <p>No choices available yet.</p>
     {% endfor %}
-    <input type="submit" value="Vote" class="btn btn-success btn-lg btn-block mt-4" />
+    {% if question.choice_set.exists %}<button type="submit" class="btn btn-success btn-lg btn-block mt-4">Vote</button>{% endif %}
 </form>
+{% endif %}
 {% endblock %}
